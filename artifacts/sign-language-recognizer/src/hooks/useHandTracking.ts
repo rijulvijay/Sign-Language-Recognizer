@@ -86,7 +86,7 @@ export function useHandTracking({
 
   const handsRef = useRef<MediaPipeHands | null>(null);
   const cameraRef = useRef<MediaPipeCamera | null>(null);
-  const smootherRef = useRef(new PredictionSmoother(10, 7));
+  const smootherRef = useRef(new PredictionSmoother(16, 11));
   const fpsRef = useRef({ count: 0, last: Date.now() });
   const mountedRef = useRef(true);
   const lastConfirmedRef = useRef<string | null>(null);

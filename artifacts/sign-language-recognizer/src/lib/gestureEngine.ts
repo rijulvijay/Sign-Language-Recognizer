@@ -8,162 +8,116 @@ export interface GesturePrediction {
   isCustom: boolean;
 }
 
-// ─── Text mapping for all gestures ─────────────────────────────────────────
+// ─── Text mapping ────────────────────────────────────────────────────────────
 export const GESTURE_TO_TEXT: Record<string, string> = {
-  // Communication
-  hello: "Hello",
-  yes: "Yes",
-  no: "No",
-  stop: "Stop",
-  thank_you: "Thank you",
-  please: "Please",
-  sorry: "Sorry",
-  ok: "Okay",
-  help: "Help me",
-  emergency: "EMERGENCY! I need help!",
-  i_love_you: "I love you",
-  water: "I need water",
-  food: "I need food",
-  more: "More",
-  good: "Good",
-  bad: "Bad",
-  finished: "Finished",
-  understand: "I understand",
-  dont_understand: "I don't understand",
-  repeat: "Please repeat",
-  // People
-  you: "You",
-  me: "Me",
-  // Actions
-  come: "Come",
-  go: "Go",
-  want: "I want",
-  like: "I like",
-  eat: "Eat",
-  drink: "Drink",
-  sleep: "Sleep",
-  sit: "Sit",
-  stand: "Stand",
-  wait: "Wait",
-  // Feelings
-  happy: "Happy",
-  sad: "Sad",
-  angry: "Angry",
-  tired: "Tired",
-  sick: "Sick",
-  fine: "I'm fine",
-  hot: "Hot",
-  cold: "Cold",
-  pain: "Pain/Hurt",
-  // Descriptors
-  big: "Big",
-  small: "Small",
-  // Time
-  now: "Now",
-  later: "Later",
-  // Misc
-  bathroom: "Bathroom",
-  home: "Home",
-  school: "School",
-  money: "Money",
-  phone: "Phone",
-  // ASL Letters
-  letter_a: "A",
-  letter_b: "B",
-  letter_c: "C",
-  letter_d: "D",
-  letter_e: "E",
-  letter_f: "F",
-  letter_g: "G",
-  letter_h: "H",
-  letter_i: "I",
-  letter_k: "K",
-  letter_l: "L",
-  letter_m: "M",
-  letter_n: "N",
-  letter_o: "O",
-  letter_r: "R",
-  letter_s: "S",
-  letter_t: "T",
-  letter_u: "U",
-  letter_v: "V",
-  letter_w: "W",
-  letter_x: "X",
-  letter_y: "Y",
-  // Numbers
-  num_0: "0",
-  num_1: "1",
-  num_2: "2",
-  num_3: "3",
-  num_4: "4",
-  num_5: "5",
-  num_6: "6",
-  num_7: "7",
-  num_8: "8",
-  num_9: "9",
+  hello:       "Hello",
+  help:        "Help me",
+  stop:        "Stop",
+  yes:         "Yes",
+  bad:         "Bad",
+  no:          "No",
+  thank_you:   "Thank you",
+  water:       "I need water",
+  food:        "I need food",
+  emergency:   "EMERGENCY! I need help!",
+  i_love_you:  "I love you",
+  ok:          "Okay",
+  point:       "Point",
+  call_me:     "Call me",
+  rock_on:     "Rock on",
+  got_it:      "Got it",
+  promise:     "I promise",
+  three:       "Three",
+  inner_3:     "Inner three",
+  spread_3:    "Spread three",
+  mid_3:       "Mid three",
+  outer_3:     "Outer three",
+  four:        "Four",
+  four_alt:    "Four alt",
+  four_2:      "Four two",
+  four_3:      "Four three",
+  spider_man:  "Spider-Man",
+  pinch:       "Pinch",
+  middle:      "Middle",
+  ring_f:      "Ring",
+  pinky_f:     "Pinky",
+  two_center:  "Two center",
+  two_alt:     "Two alt",
+  thumb_ring:  "Thumb ring",
+  outer_2:     "Outer two",
+  // Numbers (6–10 only — 1-5 map to word gestures above)
+  num_6:  "6",
+  num_7:  "7",
+  num_8:  "8",
+  num_9:  "9",
+  num_10: "10",
 };
 
-// ─── Helper math ────────────────────────────────────────────────────────────
-function dist2D(a: Landmark, b: Landmark): number {
+// ─── Helper math ─────────────────────────────────────────────────────────────
+function dist(a: Landmark, b: Landmark): number {
   return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
 }
 
 function handSize(lms: Landmark[]): number {
-  return dist2D(lms[0], lms[9]);
+  return dist(lms[0], lms[9]);
 }
 
-// ─── Finger state checks ─────────────────────────────────────────────────────
-function fingerExtended(lms: Landmark[], tip: number, pip: number): boolean {
-  return lms[tip].y < lms[pip].y - 0.01;
+// ─── Finger states ────────────────────────────────────────────────────────────
+// A finger is "up" when its tip is clearly above its PIP joint (in image coords: lower y = higher on screen)
+function up(lms: Landmark[], tip: number, pip: number): boolean {
+  return lms[tip].y < lms[pip].y - 0.02;
 }
 
-function fingerBent(lms: Landmark[], tip: number, dip: number, pip: number): boolean {
-  // tip is between dip and pip level — partially bent
+// A finger is "curled" when tip is at or below PIP
+function curled(lms: Landmark[], tip: number, pip: number): boolean {
+  return lms[tip].y >= lms[pip].y - 0.02;
+}
+
+// A finger is "bent" — tip is below DIP but DIP is above PIP (partially flexed)
+function bent(lms: Landmark[], tip: number, dip: number, pip: number): boolean {
   return lms[tip].y > lms[dip].y && lms[dip].y < lms[pip].y;
 }
 
-function fingerCurled(lms: Landmark[], tip: number, pip: number): boolean {
-  return lms[tip].y >= lms[pip].y - 0.01;
+// Thumb extended: tip is far from index MCP
+function thumbUp(lms: Landmark[]): boolean {
+  const hs = handSize(lms);
+  return dist(lms[4], lms[5]) > hs * 0.42;
 }
 
-function thumbExtended(lms: Landmark[]): boolean {
-  const tipToIndexMcp = dist2D(lms[4], lms[5]);
-  return tipToIndexMcp > handSize(lms) * 0.42;
+// Thumb pointing down (tip lower than wrist)
+function thumbDown(lms: Landmark[]): boolean {
+  return lms[4].y > lms[0].y + 0.03;
 }
 
-function thumbToSide(lms: Landmark[]): boolean {
-  // Thumb extends horizontally (not up) — tip further left/right than wrist
-  const tipToIndexMcp = dist2D(lms[4], lms[5]);
-  const tipAbove = lms[4].y < lms[2].y - 0.03;
-  return tipToIndexMcp > handSize(lms) * 0.35 && !tipAbove;
+// Thumb is tucked across palm
+function thumbTucked(lms: Landmark[]): boolean {
+  const hs = handSize(lms);
+  return dist(lms[4], lms[9]) < hs * 0.5;
 }
 
-function thumbCurledAcross(lms: Landmark[]): boolean {
-  // Thumb tip is near the palm center (across the fingers)
-  return dist2D(lms[4], lms[9]) < handSize(lms) * 0.5;
+// Thumb to side (horizontal, not pointing up)
+function thumbSide(lms: Landmark[]): boolean {
+  const hs = handSize(lms);
+  const tipAbove = lms[4].y < lms[2].y - 0.04;
+  return dist(lms[4], lms[5]) > hs * 0.36 && !tipAbove;
 }
 
-function pinchDetect(lms: Landmark[], finger: number): boolean {
-  return dist2D(lms[4], lms[finger]) < handSize(lms) * 0.22;
+// Pinch: thumb tip close to a given fingertip
+function pinch(lms: Landmark[], fingerTip: number, threshold = 0.22): boolean {
+  return dist(lms[4], lms[fingerTip]) < handSize(lms) * threshold;
 }
 
-function fingersTogether(lms: Landmark[], a: number, b: number): boolean {
-  return dist2D(lms[a], lms[b]) < handSize(lms) * 0.25;
+// Spread: how far apart the outermost extended fingertips are
+function spreadWide(lms: Landmark[]): boolean {
+  return dist(lms[8], lms[20]) > handSize(lms) * 0.88;
 }
 
-function fingersSpread(lms: Landmark[]): boolean {
-  return dist2D(lms[8], lms[20]) > handSize(lms) * 0.85;
+// Two tips are close to each other (fingers together)
+function close(lms: Landmark[], a: number, b: number, factor = 0.28): boolean {
+  return dist(lms[a], lms[b]) < handSize(lms) * factor;
 }
 
-function allFingersCurved(lms: Landmark[]): boolean {
-  // All fingertips roughly at same height, bent (like C or O shape)
-  const tips = [4, 8, 12, 16, 20];
-  const ys = tips.map((i) => lms[i].y);
-  const range = Math.max(...ys) - Math.min(...ys);
-  return range < 0.18;
-}
-
-// ─── Landmark validity ───────────────────────────────────────────────────────
+// ─── Landmark validity ────────────────────────────────────────────────────────
 export function validateLandmarks(lms: Landmark[]): boolean {
   if (lms.length !== 21) return false;
   const xs = lms.map((l) => l.x);
@@ -173,306 +127,257 @@ export function validateLandmarks(lms: Landmark[]): boolean {
   return w >= 0.05 && h >= 0.05;
 }
 
-// ─── Main recognition function ───────────────────────────────────────────────
+// ─── Main recognition ─────────────────────────────────────────────────────────
+// Priority order: Emergency → Word gestures → Number gestures → Fallback
+// Numbers 1-5 intentionally NOT listed — those shapes map to word gestures
 export function recognizeGesture(lms: Landmark[]): GesturePrediction | null {
   if (!validateLandmarks(lms)) return null;
 
   const hs = handSize(lms);
 
-  const thumb = thumbExtended(lms);
-  const thumbSide = thumbToSide(lms);
-  const thumbCrossed = thumbCurledAcross(lms);
+  const T  = thumbUp(lms);
+  const Ts = thumbSide(lms);
+  const Tk = thumbTucked(lms);
+  const Td = thumbDown(lms);
 
-  const idx = fingerExtended(lms, 8, 6);
-  const mid = fingerExtended(lms, 12, 10);
-  const ring = fingerExtended(lms, 16, 14);
-  const pinky = fingerExtended(lms, 20, 18);
+  const I  = up(lms, 8, 6);
+  const M  = up(lms, 12, 10);
+  const R  = up(lms, 16, 14);
+  const P  = up(lms, 20, 18);
 
-  const idxBent = fingerBent(lms, 8, 7, 6);
-  const midBent = fingerBent(lms, 12, 11, 10);
-  const ringBent = fingerBent(lms, 16, 15, 14);
-  const pinkyBent = fingerBent(lms, 20, 19, 18);
+  const Ic = curled(lms, 8, 6);
+  const Mc = curled(lms, 12, 10);
+  const Rc = curled(lms, 16, 14);
+  const Pc = curled(lms, 20, 18);
 
-  const idxCurled = fingerCurled(lms, 8, 6);
-  const midCurled = fingerCurled(lms, 12, 10);
-  const ringCurled = fingerCurled(lms, 16, 14);
-  const pinkyCurled = fingerCurled(lms, 20, 18);
+  const Ib = bent(lms, 8, 7, 6);
 
-  const pinchIdx = pinchDetect(lms, 8);
-  const pinchMid = pinchDetect(lms, 12);
-  const pinchRing = pinchDetect(lms, 16);
-  const pinchPinky = pinchDetect(lms, 20);
+  const pIdx  = pinch(lms, 8);
+  const pMid  = pinch(lms, 12);
+  const pRing = pinch(lms, 16);
+  const pPink = pinch(lms, 20);
 
-  const spread = fingersSpread(lms);
-  const idxMidTogether = fingersTogether(lms, 8, 12);
-  const midRingTogether = fingersTogether(lms, 12, 16);
-  const ringPinkyTogether = fingersTogether(lms, 16, 20);
+  const spread = spreadWide(lms);
+  const IMclose = close(lms, 8, 12);
+  const MRclose = close(lms, 12, 16);
+  const RPclose = close(lms, 16, 20);
 
-  const extCount = [thumb, idx, mid, ring, pinky].filter(Boolean).length;
+  const mk = (g: string, conf: number, emerg = false): GesturePrediction => ({
+    gesture: g,
+    label: GESTURE_TO_TEXT[g] ?? g,
+    confidence: conf,
+    isEmergency: emerg,
+    isCustom: false,
+  });
 
-  // ── EMERGENCY ───────────────────────────────────────────────────────────
-  if (!thumb && !idx && !mid && ring && pinky && !spread) {
-    return { gesture: "emergency", label: "Emergency", confidence: 0.90, isEmergency: true, isCustom: false };
+  // ── PRIORITY 1: EMERGENCY ──────────────────────────────────────────────────
+  // Ring + pinky only, index + middle + thumb all curled
+  if (!T && Ic && Mc && R && P) {
+    return mk("emergency", 0.92, true);
   }
 
-  // ── ASL NUMBERS ─────────────────────────────────────────────────────────
-  // 5: all 5 fingers up AND spread
-  if (thumb && idx && mid && ring && pinky && spread) {
-    return { gesture: "num_5", label: "5", confidence: 0.88, isEmergency: false, isCustom: false };
+  // ── PRIORITY 2: WORD / COMMUNICATION GESTURES ────────────────────────────
+  // Checked BEFORE numbers — words always win when the shape matches
+
+  // ── All-5-finger gestures ──────────────────────────────────────────────────
+  // HELLO: all 5 fingers up AND spread wide
+  if (T && I && M && R && P && spread) {
+    return mk("hello", 0.92);
   }
 
-  // 0 / O: all curved into O (thumb meets index)
-  if (pinchIdx && !mid && !ring && !pinky && !thumbSide) {
-    if (allFingersCurved(lms)) {
-      return { gesture: "num_0", label: "0", confidence: 0.83, isEmergency: false, isCustom: false };
+  // HELP: all 5 fingers up, NOT spread (flat open palm)
+  if (T && I && M && R && P && !spread) {
+    return mk("help", 0.88);
+  }
+
+  // ── 4-finger gestures ─────────────────────────────────────────────────────
+  // STOP / THANK YOU: index+middle+ring+pinky up, thumb tucked
+  // STOP if fingers spread a bit, THANK YOU if fingers together
+  if (!T && I && M && R && P) {
+    if (IMclose && RPclose) {
+      return mk("thank_you", 0.88);
     }
+    return mk("stop", 0.86);
   }
 
-  // 1: index only
-  if (!thumb && idx && !mid && !ring && !pinky) {
-    return { gesture: "num_1", label: "1", confidence: 0.88, isEmergency: false, isCustom: false };
+  // FOUR 2: thumb+index+middle+ring up, pinky down
+  if (T && I && M && R && Pc) {
+    return mk("four_2", 0.84);
   }
 
-  // 2: index + middle spread (same region as V/peace)
-  // Distinguished below as V vs 2 by context; here we just tag it
-  if (!thumb && idx && mid && !ring && !pinky) {
-    const spread2 = !idxMidTogether;
-    if (spread2) {
-      return { gesture: "num_2", label: "2", confidence: 0.82, isEmergency: false, isCustom: false };
+  // FOUR ALT: thumb+middle+ring+pinky up, index down
+  if (T && Ic && M && R && P) {
+    return mk("four_alt", 0.84);
+  }
+
+  // FOUR 3: thumb+index+middle+pinky up, ring down
+  if (T && I && M && Rc && P) {
+    return mk("four_3", 0.84);
+  }
+
+  // ── 3-finger gestures ─────────────────────────────────────────────────────
+  // I LOVE YOU: thumb + index + pinky (classic ILY sign)
+  if (T && I && Mc && Rc && P) {
+    return mk("i_love_you", 0.92);
+  }
+
+  // THREE: thumb + index + middle up, ring + pinky down
+  if (T && I && M && Rc && Pc) {
+    return mk("three", 0.87);
+  }
+
+  // SPREAD 3 / THREE SPREAD: index+middle+ring spread wide
+  if (!T && I && M && R && Pc && !IMclose && !MRclose) {
+    return mk("spread_3", 0.85);
+  }
+
+  // WATER / INNER 3: index+middle+ring up, together
+  if (!T && I && M && R && Pc) {
+    return mk("water", 0.87);
+  }
+
+  // MID 3: middle+ring+pinky up, thumb+index down
+  if (Ic && M && R && P && Tk) {
+    return mk("mid_3", 0.84);
+  }
+
+  // OUTER 3: index+ring+pinky up, middle down
+  if (!T && I && Mc && R && P) {
+    return mk("outer_3", 0.84);
+  }
+
+  // ── 2-finger gestures ─────────────────────────────────────────────────────
+  // OK: thumb+index pinch AND middle+ring+pinky up
+  if (pIdx && M && R && P) {
+    return mk("ok", 0.88);
+  }
+
+  // NO / PEACE: index + middle up, spread apart
+  if (!T && I && M && Rc && Pc && !IMclose) {
+    return mk("no", 0.89);
+  }
+
+  // CALL ME: thumb + pinky out, index+middle+ring curled
+  if (T && Ic && Mc && Rc && P) {
+    return mk("call_me", 0.89);
+  }
+
+  // ROCK ON: index + pinky up, thumb+middle+ring down
+  if (!T && I && Mc && Rc && P) {
+    return mk("rock_on", 0.89);
+  }
+
+  // TWO CENTER: middle + ring up only
+  if (Ic && M && R && Pc && Tk) {
+    return mk("two_center", 0.84);
+  }
+
+  // TWO ALT: thumb + middle up, others down
+  if (T && Ic && M && Rc && Pc) {
+    return mk("two_alt", 0.83);
+  }
+
+  // THUMB+RING: thumb + ring up, others curled
+  if (T && Ic && Mc && R && Pc) {
+    return mk("thumb_ring", 0.83);
+  }
+
+  // OUTER 2: thumb + pinky — same as call_me but handled above, so this is a tighter version
+  // (already covered by call_me — skip to avoid conflict)
+
+  // SPIDER-MAN: index + middle + thumb all out, ring+pinky curled
+  if (T && I && M && Rc && Pc && !spread) {
+    return mk("spider_man", 0.85);
+  }
+
+  // ── 1-finger gestures ─────────────────────────────────────────────────────
+  // POINT: index only up, others curled
+  if (!T && I && Mc && Rc && Pc) {
+    return mk("point", 0.90);
+  }
+
+  // MIDDLE: middle only up
+  if (Ic && M && Rc && Pc && Tk) {
+    return mk("middle", 0.88);
+  }
+
+  // RING: ring only up
+  if (Ic && Mc && R && Pc && Tk) {
+    return mk("ring_f", 0.88);
+  }
+
+  // PINKY: pinky only up
+  if (Ic && Mc && Rc && P && Tk) {
+    return mk("pinky_f", 0.88);
+  }
+
+  // ── Special shapes ────────────────────────────────────────────────────────
+  // YES / THUMBS UP: thumb only up, fist
+  if (T && Ic && Mc && Rc && Pc && !Td) {
+    return mk("yes", 0.90);
+  }
+
+  // BAD / THUMBS DOWN: thumb pointing down
+  if (Td && Ic && Mc && Rc && Pc) {
+    return mk("bad", 0.88);
+  }
+
+  // GOT IT / PINCH: thumb+index pinch tight, all others curled
+  if (pIdx && Mc && Rc && Pc) {
+    if (dist(lms[4], lms[8]) < hs * 0.15) {
+      return mk("got_it", 0.85);
     }
+    return mk("pinch", 0.83);
   }
 
-  // 3: thumb + index + middle
-  if (thumb && idx && mid && !ring && !pinky) {
-    return { gesture: "num_3", label: "3", confidence: 0.85, isEmergency: false, isCustom: false };
+  // FOOD / O-SHAPE: all fingers curved toward thumb (bunched)
+  const allTipsClose = [8, 12, 16, 20].every((tip) => dist(lms[4], lms[tip]) < hs * 0.55);
+  if (allTipsClose) {
+    return mk("food", 0.84);
   }
 
-  // 4: index + middle + ring + pinky (no thumb)
-  if (!thumb && idx && mid && ring && pinky && !spread) {
-    return { gesture: "num_4", label: "4", confidence: 0.86, isEmergency: false, isCustom: false };
+  // PROMISE: index + thumb L-shape (thumb horizontal, index up)
+  if (T && I && Mc && Rc && Pc && Ts) {
+    return mk("promise", 0.83);
   }
 
-  // 6: pinky + thumb touch, others up
-  if (pinchPinky && idx && mid && ring) {
-    return { gesture: "num_6", label: "6", confidence: 0.82, isEmergency: false, isCustom: false };
+  // ── PRIORITY 3: NUMBERS (only 6–10; shapes 1–5 already handled by word gestures) ──
+  // 6: thumb touches pinky, index+middle+ring up
+  if (pPink && I && M && R && Pc) {
+    return mk("num_6", 0.80);
   }
 
-  // 7: ring + thumb touch, others up
-  if (pinchRing && idx && mid && !pinky) {
-    return { gesture: "num_7", label: "7", confidence: 0.82, isEmergency: false, isCustom: false };
+  // 7: thumb touches ring, index+middle+pinky up
+  if (pRing && I && M && !R && P) {
+    return mk("num_7", 0.80);
   }
 
-  // 8: middle + thumb touch, others up
-  if (pinchMid && idx && !ring && !pinky) {
-    return { gesture: "num_8", label: "8", confidence: 0.82, isEmergency: false, isCustom: false };
+  // 8: thumb touches middle, index+ring+pinky up (approximately)
+  if (pMid && I && !M && R && P) {
+    return mk("num_8", 0.80);
   }
 
-  // 9: index + thumb circle (like OK), others curled
-  if (pinchIdx && !mid && !ring && !pinky) {
-    return { gesture: "num_9", label: "9", confidence: 0.82, isEmergency: false, isCustom: false };
+  // 9: thumb+index curl/hook together, middle+ring+pinky up
+  if (pIdx && !M && !R && !P) {
+    return mk("num_9", 0.80);
   }
 
-  // ── ASL LETTERS ─────────────────────────────────────────────────────────
-
-  // A: fist with thumb to side
-  if (thumbSide && !idx && !mid && !ring && !pinky) {
-    return { gesture: "letter_a", label: "A", confidence: 0.82, isEmergency: false, isCustom: false };
-  }
-
-  // B: 4 fingers up together, thumb tucked across
-  if (thumbCrossed && idx && mid && ring && pinky && idxMidTogether && ringPinkyTogether) {
-    return { gesture: "letter_b", label: "B", confidence: 0.82, isEmergency: false, isCustom: false };
-  }
-
-  // C: curved fingers (all bent similarly)
-  if (!thumb && !idx && !mid && !ring && !pinky && allFingersCurved(lms)) {
-    const curveCheck = [4, 8, 12, 16, 20].every((i) => lms[i].x > lms[0].x - 0.1);
-    if (curveCheck) {
-      return { gesture: "letter_c", label: "C", confidence: 0.76, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // D: index up, middle+ring+pinky curl down to thumb
-  if (!thumb && idx && !mid && !ring && !pinky && midCurled && ringCurled && pinkyCurled) {
-    const thumbNearMid = dist2D(lms[4], lms[12]) < hs * 0.4;
-    if (thumbNearMid) {
-      return { gesture: "letter_d", label: "D", confidence: 0.80, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // E: all 4 fingers bent at DIP, thumb across
-  if (thumbCrossed && idxBent && midBent && ringBent && pinkyBent) {
-    return { gesture: "letter_e", label: "E", confidence: 0.78, isEmergency: false, isCustom: false };
-  }
-
-  // F: index+thumb pinch, middle+ring+pinky up
-  if (pinchIdx && mid && ring && pinky) {
-    return { gesture: "letter_f", label: "F", confidence: 0.82, isEmergency: false, isCustom: false };
-  }
-
-  // G: index pointing sideways with thumb out (roughly horizontal)
-  if (thumb && idx && !mid && !ring && !pinky) {
-    const indexHoriz = Math.abs(lms[8].x - lms[5].x) > Math.abs(lms[8].y - lms[5].y);
-    if (indexHoriz) {
-      return { gesture: "letter_g", label: "G", confidence: 0.78, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // H: index + middle horizontal together
-  if (!thumb && idx && mid && !ring && !pinky && idxMidTogether) {
-    const bothHoriz =
-      Math.abs(lms[8].x - lms[5].x) > Math.abs(lms[8].y - lms[5].y);
-    if (bothHoriz) {
-      return { gesture: "letter_h", label: "H", confidence: 0.78, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // I: pinky only
-  if (!thumb && !idx && !mid && !ring && pinky) {
-    return { gesture: "letter_i", label: "I", confidence: 0.88, isEmergency: false, isCustom: false };
-  }
-
-  // K: index + middle up with thumb between (like peace but thumb up)
-  if (thumb && idx && mid && !ring && !pinky && !idxMidTogether) {
-    const thumbBetween = lms[4].x > Math.min(lms[8].x, lms[12].x) &&
-      lms[4].x < Math.max(lms[8].x, lms[12].x);
-    if (thumbBetween) {
-      return { gesture: "letter_k", label: "K", confidence: 0.79, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // L: index up + thumb horizontal (L shape)
-  if (thumb && idx && !mid && !ring && !pinky) {
-    const thumbHoriz = Math.abs(lms[4].x - lms[2].x) > Math.abs(lms[4].y - lms[2].y) * 0.7;
-    if (thumbHoriz) {
-      return { gesture: "letter_l", label: "L", confidence: 0.84, isEmergency: false, isCustom: false };
-    }
-    // Default: thumbs up (yes)
-    return { gesture: "yes", label: "Yes", confidence: 0.88, isEmergency: false, isCustom: false };
-  }
-
-  // M: ring+middle+index fold down over thumb
-  if (!thumb && !idx && !mid && !ring && !pinky && thumbCrossed) {
-    const threeFingersDown =
-      lms[8].y > lms[5].y && lms[12].y > lms[9].y && lms[16].y > lms[13].y;
-    if (threeFingersDown) {
-      return { gesture: "letter_m", label: "M", confidence: 0.76, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // N: index+middle fold over thumb
-  if (!thumb && idxCurled && midCurled && !ring && !pinky && thumbCrossed) {
-    const twoFingersDown =
-      lms[8].y > lms[5].y && lms[12].y > lms[9].y;
-    if (twoFingersDown) {
-      return { gesture: "letter_n", label: "N", confidence: 0.76, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // O: all curve into O (but not tight pinch, more open)
-  if (allFingersCurved(lms) && dist2D(lms[4], lms[8]) < hs * 0.35) {
-    return { gesture: "letter_o", label: "O", confidence: 0.78, isEmergency: false, isCustom: false };
-  }
-
-  // R: index + middle up, crossed (index over middle)
-  if (!thumb && idx && mid && !ring && !pinky) {
-    const crossed = Math.abs(lms[8].x - lms[12].x) < hs * 0.1 && idxMidTogether;
-    if (crossed) {
-      return { gesture: "letter_r", label: "R", confidence: 0.76, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // S: fist with thumb across front
-  if (!idx && !mid && !ring && !pinky && thumbCrossed && !thumbSide) {
-    return { gesture: "letter_s", label: "S", confidence: 0.78, isEmergency: false, isCustom: false };
-  }
-
-  // T: thumb between index and middle (thumb up, index curled over thumb)
-  if (!idx && !mid && !ring && !pinky && thumb) {
-    const thumbBetIdxMid = dist2D(lms[4], lms[5]) < hs * 0.5 &&
-      dist2D(lms[4], lms[9]) < hs * 0.5;
-    if (thumbBetIdxMid) {
-      return { gesture: "letter_t", label: "T", confidence: 0.76, isEmergency: false, isCustom: false };
-    }
-  }
-
-  // U: index + middle up, TOGETHER (close)
-  if (!thumb && idx && mid && !ring && !pinky && idxMidTogether) {
-    return { gesture: "letter_u", label: "U", confidence: 0.83, isEmergency: false, isCustom: false };
-  }
-
-  // V (peace / 2): index + middle up, SPREAD
-  if (!thumb && idx && mid && !ring && !pinky && !idxMidTogether) {
-    return { gesture: "num_2", label: "2 / V", confidence: 0.84, isEmergency: false, isCustom: false };
-  }
-
-  // W: index + middle + ring up
-  if (!thumb && idx && mid && ring && !pinky) {
-    return { gesture: "letter_w", label: "W", confidence: 0.86, isEmergency: false, isCustom: false };
-  }
-
-  // X: index hooked/bent only
-  if (!thumb && idxBent && !mid && !ring && !pinky) {
-    return { gesture: "letter_x", label: "X", confidence: 0.79, isEmergency: false, isCustom: false };
-  }
-
-  // Y: thumb + pinky out
-  if (thumb && !idx && !mid && !ring && pinky) {
-    return { gesture: "letter_y", label: "Y", confidence: 0.88, isEmergency: false, isCustom: false };
-  }
-
-  // ── COMMUNICATION GESTURES ───────────────────────────────────────────────
-
-  // Hello / Stop: all 5 up
-  if (thumb && idx && mid && ring && pinky) {
-    return { gesture: "hello", label: "Hello", confidence: 0.90, isEmergency: false, isCustom: false };
-  }
-
-  // Thank you: 4 fingers up (no thumb)
-  if (!thumb && idx && mid && ring && pinky && !spread) {
-    return { gesture: "thank_you", label: "Thank You", confidence: 0.86, isEmergency: false, isCustom: false };
-  }
-
-  // I Love You: thumb + index + pinky
-  if (thumb && idx && !mid && !ring && pinky) {
-    return { gesture: "i_love_you", label: "I Love You", confidence: 0.90, isEmergency: false, isCustom: false };
-  }
-
-  // OK: thumb+index pinch, others up
-  if (pinchIdx && mid && ring && pinky) {
-    return { gesture: "ok", label: "Okay", confidence: 0.86, isEmergency: false, isCustom: false };
-  }
-
-  // Food: fist (all curled) — fallback after letter checks
-  if (!thumb && !idx && !mid && !ring && !pinky) {
-    return { gesture: "food", label: "I Need Food", confidence: 0.82, isEmergency: false, isCustom: false };
-  }
-
-  // Help: thumb + index + middle + ring (4, no pinky)
-  if (thumb && idx && mid && ring && !pinky) {
-    return { gesture: "help", label: "Help Me", confidence: 0.83, isEmergency: false, isCustom: false };
-  }
-
-  // ── FALLBACK: describe any unrecognized gesture ──────────────────────────
-  return describeHand(thumb, idx, mid, ring, pinky, lms);
+  // ── FALLBACK ──────────────────────────────────────────────────────────────
+  return describeFallback(T, I, M, R, P, lms);
 }
 
-function describeHand(
-  thumb: boolean,
-  idx: boolean,
-  mid: boolean,
-  ring: boolean,
-  pinky: boolean,
+function describeFallback(
+  T: boolean, I: boolean, M: boolean, R: boolean, P: boolean,
   lms: Landmark[]
 ): GesturePrediction {
   const hs = handSize(lms);
-  const isPinch = dist2D(lms[4], lms[8]) < hs * 0.28;
+  const isPinch = dist(lms[4], lms[8]) < hs * 0.3;
   const extended: string[] = [];
-  if (thumb) extended.push("thumb");
-  if (idx) extended.push("index");
-  if (mid) extended.push("middle");
-  if (ring) extended.push("ring");
-  if (pinky) extended.push("pinky");
+  if (T) extended.push("Thumb");
+  if (I) extended.push("Index");
+  if (M) extended.push("Middle");
+  if (R) extended.push("Ring");
+  if (P) extended.push("Pinky");
 
   let label: string;
   if (isPinch && extended.length <= 2) {
@@ -482,27 +387,28 @@ function describeHand(
   } else if (extended.length === 5) {
     label = "Open hand";
   } else if (extended.length === 1) {
-    label = `${extended[0].charAt(0).toUpperCase() + extended[0].slice(1)} pointing`;
+    label = `${extended[0]} pointing`;
   } else {
-    label = `${extended.join("+").replace(/\b\w/g, (c) => c.toUpperCase())} up`;
+    label = `${extended.join("+")} up`;
   }
 
   return {
-    gesture: `custom_${extended.join("_") || "none"}`,
+    gesture: `custom_${extended.join("_").toLowerCase() || "none"}`,
     label,
-    confidence: 0.72,
+    confidence: 0.70,
     isEmergency: false,
     isCustom: true,
   };
 }
 
-// ─── Prediction Smoother ─────────────────────────────────────────────────────
+// ─── Prediction Smoother ──────────────────────────────────────────────────────
+// Larger window + higher threshold = much less jitter
 export class PredictionSmoother {
   private window: string[] = [];
   private readonly size: number;
   private readonly threshold: number;
 
-  constructor(size = 10, threshold = 7) {
+  constructor(size = 16, threshold = 11) {
     this.size = size;
     this.threshold = threshold;
   }
@@ -514,6 +420,7 @@ export class PredictionSmoother {
 
     const counts: Record<string, number> = {};
     for (const g of this.window) counts[g] = (counts[g] || 0) + 1;
+
     const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
     if (best && best[0] !== "_none" && best[1] >= this.threshold) return best[0];
     return null;
