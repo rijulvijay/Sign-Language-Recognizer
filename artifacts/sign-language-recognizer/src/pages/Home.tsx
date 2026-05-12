@@ -33,7 +33,7 @@ export default function Home() {
   }, []);
 
   const onGestureConfirmed = useCallback((pred: GesturePrediction) => {
-    const completed = builderRef.current.push(pred.gesture);
+    const completed = builderRef.current.push(pred);
     if (completed) {
       if (pred.isEmergency) {
         setEmergencyVisible(true);

@@ -168,7 +168,13 @@ export function useHandTracking({
     const confirmed = smootherRef.current.push(bestPrediction?.gesture ?? null);
 
     if (confirmed) {
-      const pred = { gesture: confirmed, confidence: bestPrediction?.confidence ?? 0.85, isEmergency: bestPrediction?.isEmergency ?? false };
+      const pred: GesturePrediction = {
+        gesture: confirmed,
+        label: bestPrediction?.label ?? confirmed,
+        confidence: bestPrediction?.confidence ?? 0.85,
+        isEmergency: bestPrediction?.isEmergency ?? false,
+        isCustom: bestPrediction?.isCustom ?? false,
+      };
       setState((s) => ({ ...s, currentGesture: pred, handState: "confirmed" }));
       if (confirmed !== lastConfirmedRef.current) {
         lastConfirmedRef.current = confirmed;
