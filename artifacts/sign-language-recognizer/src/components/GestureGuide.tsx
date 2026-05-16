@@ -9,48 +9,46 @@ interface GestureEntry {
   detected: boolean;
 }
 
-// ─── Common / word gestures ──────────────────────────────────────────────────
 const COMMON: GestureEntry[] = [
-  { gesture: "hello",      icon: "👋", label: "Hello",        description: "All 5 fingers up and spread wide",            detected: true  },
-  { gesture: "stop",       icon: "🛑", label: "Stop",         description: "4 fingers up, thumb tucked, fingers apart",   detected: true  },
-  { gesture: "yes",        icon: "👍", label: "Yes",          description: "Thumb up only, fist closed",                  detected: true  },
-  { gesture: "bad",        icon: "👎", label: "Bad",          description: "Thumb pointing down, fist closed",            detected: true  },
-  { gesture: "help",       icon: "🆘", label: "Help",         description: "All 5 fingers up flat, not spread (palm out)",detected: true  },
-  { gesture: "no",         icon: "✌️", label: "No",           description: "Index + middle up and spread apart (V sign)", detected: true  },
-  { gesture: "thank_you",  icon: "🙏", label: "Thank You",    description: "4 fingers up and close together, thumb in",   detected: true  },
-  { gesture: "water",      icon: "💧", label: "Water",        description: "Index + middle + ring up (W shape)",          detected: true  },
-  { gesture: "food",       icon: "🍽️", label: "Food",         description: "All fingertips bunched toward thumb (O)",     detected: true  },
-  { gesture: "emergency",  icon: "🚨", label: "Emergency",    description: "Ring + pinky only, all others curled",        detected: true  },
-  { gesture: "i_love_you", icon: "🤟", label: "I Love You",   description: "Thumb + index + pinky up (ILY sign)",         detected: true  },
-  { gesture: "ok",         icon: "👌", label: "Okay",         description: "Thumb+index pinch circle, 3 fingers up",      detected: true  },
-  { gesture: "point",      icon: "☝️", label: "Point",        description: "Index finger only, others curled",            detected: true  },
-  { gesture: "call_me",    icon: "🤙", label: "Call Me",      description: "Thumb + pinky out (shaka/hang loose)",        detected: true  },
-  { gesture: "rock_on",    icon: "🤘", label: "Rock On",      description: "Index + pinky up, thumb+middle+ring down",    detected: true  },
-  { gesture: "got_it",     icon: "🤏", label: "Got It",       description: "Thumb + index pinch tight, others curled",    detected: true  },
-  { gesture: "promise",    icon: "🤞", label: "Promise",      description: "Index up + thumb to side (L-shape)",          detected: true  },
-  { gesture: "three",      icon: "3️⃣",  label: "Three",        description: "Thumb + index + middle up",                  detected: true  },
-  { gesture: "inner_3",    icon: "🖐️", label: "Inner 3",      description: "Index + middle + ring together (W/inner)",    detected: true  },
-  { gesture: "spider_man", icon: "🕷️", label: "Spider-Man",   description: "Thumb + index + middle out, ring+pinky curled",detected: true },
-  { gesture: "pinch",      icon: "🤌", label: "Pinch",        description: "Thumb + index close pinch, others curled",    detected: true  },
-  { gesture: "spread_3",   icon: "✋", label: "Spread 3",     description: "Index+middle+ring spread wide apart",         detected: true  },
-  { gesture: "four",       icon: "4️⃣",  label: "Four",         description: "4 fingers up and apart (no thumb)",           detected: true  },
-  { gesture: "four_alt",   icon: "🖖", label: "Four Alt",     description: "Thumb+middle+ring+pinky up, index down",      detected: true  },
-  { gesture: "four_2",     icon: "🖖", label: "Four 2",       description: "Thumb+index+middle+ring up, pinky down",      detected: true  },
-  { gesture: "four_3",     icon: "🖖", label: "Four 3",       description: "Thumb+index+middle+pinky up, ring down",      detected: true  },
-  { gesture: "middle",     icon: "🖕", label: "Middle",       description: "Middle finger only extended",                 detected: true  },
-  { gesture: "ring_f",     icon: "💍", label: "Ring",         description: "Ring finger only extended",                   detected: true  },
-  { gesture: "pinky_f",    icon: "🤙", label: "Pinky",        description: "Pinky finger only extended",                  detected: true  },
-  { gesture: "two_center", icon: "✌️", label: "Two Center",   description: "Middle + ring up, others curled",             detected: true  },
-  { gesture: "two_alt",    icon: "🤙", label: "Two Alt",      description: "Thumb + middle up, others curled",            detected: true  },
-  { gesture: "thumb_ring", icon: "🤙", label: "Thumb+Ring",   description: "Thumb + ring up, others curled",              detected: true  },
-  { gesture: "mid_3",      icon: "🖖", label: "Mid 3",        description: "Middle + ring + pinky up",                   detected: true  },
-  { gesture: "outer_3",    icon: "🖖", label: "Outer 3",      description: "Index + ring + pinky up (middle down)",      detected: true  },
+  { gesture: "hello",      icon: "👋", label: "Hello",       description: "All 5 fingers up and spread wide",             detected: true  },
+  { gesture: "stop",       icon: "🛑", label: "Stop",        description: "4 fingers up, thumb tucked, fingers apart",    detected: true  },
+  { gesture: "yes",        icon: "👍", label: "Yes",         description: "Thumb up only, fist closed",                   detected: true  },
+  { gesture: "bad",        icon: "👎", label: "Bad",         description: "Thumb pointing down, fist closed",             detected: true  },
+  { gesture: "help",       icon: "🆘", label: "Help",        description: "All 5 fingers up flat, not spread (palm out)", detected: true  },
+  { gesture: "no",         icon: "✌️", label: "No",          description: "Index + middle up and spread apart (V sign)",  detected: true  },
+  { gesture: "thank_you",  icon: "🙏", label: "Thank You",   description: "4 fingers up and close together, thumb in",    detected: true  },
+  { gesture: "water",      icon: "💧", label: "Water",       description: "Index + middle + ring up (W shape)",           detected: true  },
+  { gesture: "food",       icon: "🍽️", label: "Food",        description: "All fingertips bunched toward thumb (O)",      detected: true  },
+  { gesture: "emergency",  icon: "🚨", label: "Emergency",   description: "Ring + pinky only, all others curled",         detected: true  },
+  { gesture: "i_love_you", icon: "🤟", label: "I Love You",  description: "Thumb + index + pinky up (ILY sign)",          detected: true  },
+  { gesture: "ok",         icon: "👌", label: "Okay",        description: "Thumb+index pinch circle, 3 fingers up",       detected: true  },
+  { gesture: "point",      icon: "☝️", label: "Point",       description: "Index finger only, others curled",             detected: true  },
+  { gesture: "call_me",    icon: "🤙", label: "Call Me",     description: "Thumb + pinky out (shaka/hang loose)",         detected: true  },
+  { gesture: "rock_on",    icon: "🤘", label: "Rock On",     description: "Index + pinky up, thumb+middle+ring down",     detected: true  },
+  { gesture: "got_it",     icon: "🤏", label: "Got It",      description: "Thumb + index pinch tight, others curled",     detected: true  },
+  { gesture: "promise",    icon: "🤞", label: "Promise",     description: "Index up + thumb to side (L-shape)",           detected: true  },
+  { gesture: "three",      icon: "3️⃣",  label: "Three",       description: "Thumb + index + middle up",                   detected: true  },
+  { gesture: "inner_3",    icon: "🖐️", label: "Inner 3",     description: "Index + middle + ring together (W/inner)",     detected: true  },
+  { gesture: "spider_man", icon: "🕷️", label: "Spider-Man",  description: "Thumb + index + middle out, ring+pinky curled",detected: true  },
+  { gesture: "pinch",      icon: "🤌", label: "Pinch",       description: "Thumb + index close pinch, others curled",     detected: true  },
+  { gesture: "spread_3",   icon: "✋", label: "Spread 3",    description: "Index+middle+ring spread wide apart",          detected: true  },
+  { gesture: "four",       icon: "4️⃣",  label: "Four",        description: "4 fingers up and apart (no thumb)",            detected: true  },
+  { gesture: "four_alt",   icon: "🖖", label: "Four Alt",    description: "Thumb+middle+ring+pinky up, index down",       detected: true  },
+  { gesture: "four_2",     icon: "🖖", label: "Four 2",      description: "Thumb+index+middle+ring up, pinky down",       detected: true  },
+  { gesture: "four_3",     icon: "🖖", label: "Four 3",      description: "Thumb+index+middle+pinky up, ring down",       detected: true  },
+  { gesture: "middle",     icon: "🖕", label: "Middle",      description: "Middle finger only extended",                  detected: true  },
+  { gesture: "ring_f",     icon: "💍", label: "Ring",        description: "Ring finger only extended",                    detected: true  },
+  { gesture: "pinky_f",    icon: "🤙", label: "Pinky",       description: "Pinky finger only extended",                   detected: true  },
+  { gesture: "two_center", icon: "✌️", label: "Two Center",  description: "Middle + ring up, others curled",              detected: true  },
+  { gesture: "two_alt",    icon: "🤙", label: "Two Alt",     description: "Thumb + middle up, others curled",             detected: true  },
+  { gesture: "thumb_ring", icon: "🤙", label: "Thumb+Ring",  description: "Thumb + ring up, others curled",               detected: true  },
+  { gesture: "mid_3",      icon: "🖖", label: "Mid 3",       description: "Middle + ring + pinky up",                    detected: true  },
+  { gesture: "outer_3",    icon: "🖖", label: "Outer 3",     description: "Index + ring + pinky up (middle down)",       detected: true  },
 ];
 
-// ─── Numbers ──────────────────────────────────────────────────────────────────
 const NUMBERS: GestureEntry[] = [
-  { gesture: "point",     icon: "1️⃣", label: "1",  description: "Index only → outputs Point",             detected: true  },
-  { gesture: "no",        icon: "2️⃣", label: "2",  description: "Index+middle spread → outputs No/V",     detected: true  },
+  { gesture: "point",     icon: "1️⃣", label: "1",  description: "Index only → outputs Point",            detected: true  },
+  { gesture: "no",        icon: "2️⃣", label: "2",  description: "Index+middle spread → outputs No/V",    detected: true  },
   { gesture: "water",     icon: "3️⃣", label: "3",  description: "Index+middle+ring → outputs Water (W)", detected: true  },
   { gesture: "thank_you", icon: "4️⃣", label: "4",  description: "4 fingers close → outputs Thank You",   detected: true  },
   { gesture: "hello",     icon: "5️⃣", label: "5",  description: "All 5 spread → outputs Hello",          detected: true  },
@@ -61,10 +59,9 @@ const NUMBERS: GestureEntry[] = [
   { gesture: "yes",       icon: "🔟", label: "10", description: "Thumbs up / fist → outputs Yes",        detected: true  },
 ];
 
-// ─── ASL Letters (reference only — engine outputs nearest word) ───────────────
 const LETTERS: GestureEntry[] = [
-  { gesture: "letter_a", icon: "🔡", label: "A", description: "Fist + thumb to side → nearest: Help",      detected: false },
-  { gesture: "letter_b", icon: "🔡", label: "B", description: "4 fingers flat, thumb tucked → Stop",        detected: false },
+  { gesture: "letter_a", icon: "🔡", label: "A", description: "Fist + thumb to side → nearest: Help",     detected: false },
+  { gesture: "letter_b", icon: "🔡", label: "B", description: "4 fingers flat, thumb tucked → Stop",       detected: false },
   { gesture: "letter_c", icon: "🔡", label: "C", description: "Curved open hand → Food",                   detected: false },
   { gesture: "letter_d", icon: "🔡", label: "D", description: "Index up, others curl to thumb → Point",    detected: false },
   { gesture: "letter_e", icon: "🔡", label: "E", description: "All fingers bent at knuckles → Food",       detected: false },
@@ -73,7 +70,7 @@ const LETTERS: GestureEntry[] = [
   { gesture: "letter_h", icon: "🔡", label: "H", description: "Index+middle horizontal → No",              detected: false },
   { gesture: "letter_i", icon: "🔡", label: "I", description: "Pinky only up → Pinky",                    detected: false },
   { gesture: "letter_j", icon: "🔡", label: "J", description: "J trace in air (motion) → Pinky",           detected: false },
-  { gesture: "letter_k", icon: "🔡", label: "K", description: "Index+middle+thumb up → Three/Spider-Man",  detected: false },
+  { gesture: "letter_k", icon: "🔡", label: "K", description: "Index+middle+thumb up → Spider-Man",        detected: false },
   { gesture: "letter_l", icon: "🔡", label: "L", description: "Index up + thumb side → Promise",           detected: false },
   { gesture: "letter_m", icon: "🔡", label: "M", description: "3 fingers folded over thumb → Food",        detected: false },
   { gesture: "letter_n", icon: "🔡", label: "N", description: "2 fingers folded over thumb → Food",        detected: false },
@@ -103,8 +100,6 @@ export function GestureGuide() {
   const [activeTab, setActiveTab] = useState("common");
 
   const totalGestures = COMMON.length + NUMBERS.length + LETTERS.length;
-  const autoDetected = COMMON.filter((g) => g.detected).length + NUMBERS.filter((g) => g.detected).length;
-
   const currentTab = TABS.find((t) => t.key === activeTab)!;
 
   const displayGestures = search
@@ -116,38 +111,37 @@ export function GestureGuide() {
     : currentTab.gestures;
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-white/4 overflow-hidden">
+    <div className="rounded-2xl border border-gray-200 dark:border-white/8 bg-white dark:bg-white/4 overflow-hidden shadow-sm dark:shadow-none">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-white/3 transition-colors"
+        className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-white/3 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-white/40" />
-          <span className="text-white/60 text-sm font-medium">Hand Gesture Reference</span>
-          <span className="text-white/30 text-xs">({totalGestures} gestures)</span>
+          <HelpCircle className="w-4 h-4 text-gray-400 dark:text-white/40" />
+          <span className="text-gray-500 dark:text-white/60 text-sm font-medium">Hand Gesture Reference</span>
+          <span className="text-gray-300 dark:text-white/30 text-xs">({totalGestures} gestures)</span>
         </div>
-        {isOpen ? (
-          <ChevronUp className="w-4 h-4 text-white/30" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-white/30" />
-        )}
+        {isOpen
+          ? <ChevronUp className="w-4 h-4 text-gray-400 dark:text-white/30" />
+          : <ChevronDown className="w-4 h-4 text-gray-400 dark:text-white/30" />
+        }
       </button>
 
       {isOpen && (
-        <div className="border-t border-white/6">
+        <div className="border-t border-gray-100 dark:border-white/6">
           <div className="p-4 pb-2 flex flex-col gap-3">
-            <p className="text-white/30 text-xs">
+            <p className="text-gray-400 dark:text-white/30 text-xs">
               Hold each gesture still for ~1 second. Any unrecognized hand shape will be described automatically.
             </p>
 
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 dark:text-white/30" />
               <input
                 type="text"
                 placeholder="Search gestures..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm bg-white/5 border border-white/8 rounded-xl text-white/80 placeholder:text-white/25 outline-none focus:border-blue-500/40"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/8 rounded-xl text-gray-800 dark:text-white/80 placeholder:text-gray-400 dark:placeholder:text-white/25 outline-none focus:border-blue-400 dark:focus:border-blue-500/40"
               />
             </div>
 
@@ -159,8 +153,8 @@ export function GestureGuide() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       activeTab === tab.key
-                        ? "bg-blue-600/30 border border-blue-500/40 text-blue-300"
-                        : "bg-white/5 border border-white/8 text-white/45 hover:text-white/70"
+                        ? "bg-blue-600/20 dark:bg-blue-600/30 border border-blue-400/40 dark:border-blue-500/40 text-blue-600 dark:text-blue-300"
+                        : "bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/8 text-gray-500 dark:text-white/45 hover:text-gray-700 dark:hover:text-white/70"
                     }`}
                   >
                     {tab.label}
@@ -171,7 +165,7 @@ export function GestureGuide() {
             )}
 
             {!search && activeTab === "letters" && (
-              <div className="rounded-lg bg-amber-900/20 border border-amber-500/20 px-3 py-2 text-xs text-amber-300/70">
+              <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-300/50 dark:border-amber-500/20 px-3 py-2 text-xs text-amber-700 dark:text-amber-300/70">
                 ASL letter shapes are shown as reference. The engine will output the closest matching named gesture shown after →
               </div>
             )}
@@ -184,26 +178,21 @@ export function GestureGuide() {
                   key={`${g.gesture}-${g.label}`}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-xl transition-colors text-center ${
                     g.detected
-                      ? "bg-slate-800/60 border border-white/10 hover:bg-slate-700/60"
-                      : "bg-white/3 border border-white/6 hover:bg-white/5"
+                      ? "bg-slate-50 dark:bg-slate-800/60 border border-gray-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700/60"
+                      : "bg-gray-50 dark:bg-white/3 border border-gray-100 dark:border-white/6 hover:bg-gray-100 dark:hover:bg-white/5"
                   }`}
                 >
                   <span className="text-2xl">{g.icon}</span>
-                  <p className="text-white/80 text-xs font-semibold leading-tight">{g.label}</p>
-                  {activeTab === "numbers" && !search && (
-                    <p className="text-white/35 text-[10px] leading-tight">→ {g.description.split("→")[1]?.trim() ?? g.description}</p>
-                  )}
-                  {activeTab === "letters" && !search && (
-                    <p className="text-white/35 text-[10px] leading-tight">→ {g.description.split("→")[1]?.trim() ?? g.description}</p>
-                  )}
-                  {activeTab === "common" && !search && (
-                    <p className="text-white/30 text-[10px] leading-tight line-clamp-2">{g.description}</p>
-                  )}
-                  {search && (
-                    <p className="text-white/30 text-[10px] leading-tight line-clamp-2">{g.description}</p>
+                  <p className="text-gray-900 dark:text-white/80 text-xs font-semibold leading-tight">{g.label}</p>
+                  {(activeTab === "numbers" || activeTab === "letters") && !search ? (
+                    <p className="text-gray-400 dark:text-white/35 text-[10px] leading-tight">
+                      → {g.description.split("→")[1]?.trim() ?? g.description}
+                    </p>
+                  ) : (
+                    <p className="text-gray-400 dark:text-white/30 text-[10px] leading-tight line-clamp-2">{g.description}</p>
                   )}
                   {g.detected && activeTab === "common" && !search && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-600/20 text-blue-400 font-medium mt-auto">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 font-medium mt-auto">
                       AUTO
                     </span>
                   )}
@@ -211,12 +200,6 @@ export function GestureGuide() {
               ))}
             </div>
           </div>
-
-          {!search && (
-            <div className="px-4 pb-3 text-white/20 text-xs text-center">
-              {autoDetected} gestures auto-detected in real-time · {totalGestures - autoDetected} reference only
-            </div>
-          )}
         </div>
       )}
     </div>

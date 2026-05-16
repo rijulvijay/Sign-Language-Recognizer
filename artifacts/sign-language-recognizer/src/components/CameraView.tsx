@@ -1,5 +1,4 @@
-import { useRef, forwardRef } from "react";
-import { Camera, CameraOff, Loader2, Wifi, WifiOff } from "lucide-react";
+import { Camera, CameraOff, Loader2 } from "lucide-react";
 
 interface CameraViewProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -15,21 +14,13 @@ interface CameraViewProps {
 }
 
 export function CameraView({
-  videoRef,
-  canvasRef,
-  isActive,
-  isLoading,
-  error,
-  fps,
-  handCount,
-  handState,
-  onStart,
-  onStop,
+  videoRef, canvasRef, isActive, isLoading, error,
+  fps, handCount, handState, onStart, onStop,
 }: CameraViewProps) {
   const handStateColor = {
-    idle: "text-gray-400",
-    detecting: "text-yellow-400",
-    confirmed: "text-green-400",
+    idle: "text-gray-400 dark:text-gray-400",
+    detecting: "text-yellow-500 dark:text-yellow-400",
+    confirmed: "text-green-600 dark:text-green-400",
   }[handState];
 
   const handStateLabel = {
@@ -39,7 +30,7 @@ export function CameraView({
   }[handState];
 
   return (
-    <div className="relative w-full aspect-video bg-gray-950 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+    <div className="relative w-full aspect-video bg-gray-100 dark:bg-gray-950 rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl">
       <video
         ref={videoRef}
         className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
@@ -56,24 +47,24 @@ export function CameraView({
 
       {!isActive && !isLoading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-6">
-          <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-            <Camera className="w-9 h-9 text-white/40" />
+          <div className="w-20 h-20 rounded-full bg-gray-200 dark:bg-white/5 border border-gray-300 dark:border-white/10 flex items-center justify-center">
+            <Camera className="w-9 h-9 text-gray-400 dark:text-white/40" />
           </div>
           <div className="text-center">
-            <p className="text-white/60 text-sm mb-1">Camera is off</p>
-            <p className="text-white/30 text-xs">Click Start to begin recognition</p>
+            <p className="text-gray-500 dark:text-white/60 text-sm mb-1">Camera is off</p>
+            <p className="text-gray-400 dark:text-white/30 text-xs">Click Start to begin recognition</p>
           </div>
           {error && (
-            <p className="text-red-400 text-xs text-center max-w-xs px-4">{error}</p>
+            <p className="text-red-500 text-xs text-center max-w-xs px-4">{error}</p>
           )}
         </div>
       )}
 
       {isLoading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gray-950">
-          <Loader2 className="w-10 h-10 text-blue-400 animate-spin" />
-          <p className="text-white/60 text-sm">Loading MediaPipe model...</p>
-          <p className="text-white/30 text-xs">First load may take a moment</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gray-100 dark:bg-gray-950">
+          <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
+          <p className="text-gray-500 dark:text-white/60 text-sm">Loading MediaPipe model...</p>
+          <p className="text-gray-400 dark:text-white/30 text-xs">First load may take a moment</p>
         </div>
       )}
 
@@ -85,16 +76,18 @@ export function CameraView({
               <span className="text-white text-xs font-medium">LIVE</span>
             </div>
             <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-sm rounded-full px-3 py-1 border border-white/10">
-              <span className="text-white/60 text-xs">{fps} FPS</span>
+              <span className="text-white/70 text-xs">{fps} FPS</span>
             </div>
           </div>
 
           <div className="absolute top-3 right-3">
-            <div className={`flex items-center gap-1.5 bg-black/50 backdrop-blur-sm rounded-full px-3 py-1 border border-white/10`}>
-              <div className={`w-2 h-2 rounded-full ${handCount > 0 ? "bg-green-400" : "bg-gray-600"}`} />
+            <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-sm rounded-full px-3 py-1 border border-white/10">
+              <div className={`w-2 h-2 rounded-full ${handCount > 0 ? "bg-green-400" : "bg-gray-500"}`} />
               <span className={`text-xs ${handStateColor}`}>{handStateLabel}</span>
               {handCount > 0 && (
-                <span className="text-white/40 text-xs">({handCount} {handCount === 1 ? "hand" : "hands"})</span>
+                <span className="text-white/40 text-xs">
+                  ({handCount} {handCount === 1 ? "hand" : "hands"})
+                </span>
               )}
             </div>
           </div>
@@ -106,7 +99,7 @@ export function CameraView({
           <button
             onClick={onStart}
             disabled={isLoading}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold px-8 py-2.5 rounded-full transition-all duration-200 shadow-lg shadow-blue-900/40 text-sm"
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold px-8 py-2.5 rounded-full transition-all duration-200 shadow-lg shadow-blue-600/30 text-sm"
           >
             <Camera className="w-4 h-4" />
             Start Camera

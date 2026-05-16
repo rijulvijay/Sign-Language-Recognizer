@@ -14,17 +14,14 @@ const LANG_TO_BCP47: Record<string, string> = {
 };
 
 export function TranslationPanel({ sourceText }: TranslationPanelProps) {
-  const [targetLang, setTargetLang] = useState("es");
+  const [targetLang, setTargetLang] = useState("hi");
   const [translatedText, setTranslatedText] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const { speak } = useSpeech();
 
   useEffect(() => {
-    if (!sourceText.trim()) {
-      setTranslatedText("");
-      return;
-    }
+    if (!sourceText.trim()) { setTranslatedText(""); return; }
     const timer = setTimeout(async () => {
       setIsTranslating(true);
       try {
@@ -33,7 +30,7 @@ export function TranslationPanel({ sourceText }: TranslationPanelProps) {
       } finally {
         setIsTranslating(false);
       }
-    }, 500);
+    }, 400);
     return () => clearTimeout(timer);
   }, [sourceText, targetLang]);
 
@@ -50,59 +47,60 @@ export function TranslationPanel({ sourceText }: TranslationPanelProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-white/4 p-5">
+    <div className="rounded-2xl border border-gray-200 dark:border-white/8 bg-white dark:bg-white/4 p-5 shadow-sm dark:shadow-none">
       <div className="flex items-center gap-2 mb-4">
-        <Globe className="w-4 h-4 text-purple-400" />
-        <span className="text-white/60 text-sm font-medium">Translation</span>
+        <Globe className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+        <span className="text-gray-600 dark:text-white/60 text-sm font-medium">Translation</span>
       </div>
 
       <div className="flex items-center gap-3 mb-4">
-        <div className="flex-1 flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2 border border-white/8">
-          <span className="text-white/40 text-xs">From:</span>
-          <span className="text-white/70 text-sm">English</span>
+        <div className="flex-1 flex items-center gap-2 bg-gray-50 dark:bg-white/5 rounded-xl px-3 py-2 border border-gray-200 dark:border-white/8">
+          <span className="text-gray-400 dark:text-white/40 text-xs">From:</span>
+          <span className="text-gray-700 dark:text-white/70 text-sm">English</span>
         </div>
-        <span className="text-white/30">→</span>
+        <span className="text-gray-400 dark:text-white/30">→</span>
         <select
           value={targetLang}
           onChange={(e) => setTargetLang(e.target.value)}
-          className="flex-1 bg-white/5 border border-white/8 rounded-xl px-3 py-2 text-sm text-white/80 outline-none focus:border-purple-500/40 cursor-pointer appearance-none"
+          className="flex-1 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/8 rounded-xl px-3 py-2 text-sm text-gray-700 dark:text-white/80 outline-none focus:border-purple-400 dark:focus:border-purple-500/40 cursor-pointer appearance-none"
+          style={{ colorScheme: "dark" }}
         >
           {LANGUAGES.filter((l) => l.code !== "en").map((lang: Language) => (
-            <option key={lang.code} value={lang.code} className="bg-gray-900">
+            <option key={lang.code} value={lang.code} className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
               {lang.flag} {lang.name}
             </option>
           ))}
         </select>
       </div>
 
-      <div className="relative min-h-[80px] bg-white/3 rounded-xl border border-white/6 p-4">
+      <div className="relative min-h-[80px] bg-gray-50 dark:bg-white/3 rounded-xl border border-gray-200 dark:border-white/6 p-4">
         {isTranslating ? (
-          <div className="flex items-center gap-2 text-white/40">
+          <div className="flex items-center gap-2 text-gray-400 dark:text-white/40">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span className="text-sm">Translating...</span>
           </div>
         ) : translatedText ? (
           <>
-            <p className="text-white/85 text-sm leading-relaxed">{translatedText}</p>
+            <p className="text-gray-800 dark:text-white/85 text-sm leading-relaxed pr-16">{translatedText}</p>
             <div className="absolute top-2 right-2 flex gap-1">
               <button
                 onClick={handleSpeak}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-white/40 hover:text-purple-300 transition-all"
+                className="p-1.5 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-gray-400 dark:text-white/40 hover:text-purple-600 dark:hover:text-purple-300 transition-all"
                 title="Speak translation"
               >
                 <Volume2 className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={handleCopy}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-white/40 hover:text-purple-300 transition-all"
+                className="p-1.5 rounded-lg bg-gray-100 dark:bg-white/5 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-gray-400 dark:text-white/40 hover:text-purple-600 dark:hover:text-purple-300 transition-all"
                 title="Copy"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </>
         ) : (
-          <p className="text-white/20 text-sm italic">Translation will appear here...</p>
+          <p className="text-gray-300 dark:text-white/20 text-sm italic">Translation will appear here...</p>
         )}
       </div>
     </div>

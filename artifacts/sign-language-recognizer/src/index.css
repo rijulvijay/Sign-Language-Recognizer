@@ -28,7 +28,8 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
+/* ── Dark mode (default) ── */
+:root, .dark {
   --background: 222 47% 5%;
   --foreground: 210 40% 98%;
   --card: 222 47% 7%;
@@ -50,6 +51,29 @@
   --radius: 0.75rem;
 }
 
+/* ── Light mode ── */
+.light {
+  --background: 210 20% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --border: 214 32% 88%;
+  --input: 214 32% 88%;
+  --ring: 224 76% 52%;
+  --primary: 224 76% 52%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 20% 94%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 20% 94%;
+  --muted-foreground: 215 20% 46%;
+  --accent: 270 60% 52%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 210 40% 98%;
+  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --radius: 0.75rem;
+}
+
 * {
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
@@ -57,11 +81,13 @@
 }
 
 html, body {
-  background: #0a0c15;
-  color: #f8fafc;
   font-family: 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
+
+.dark html, .dark body { background: #0a0c15; color: #f8fafc; }
+.light body { background: #f1f5f9; color: #0f172a; }
 
 @layer base {
   * { @apply border-border; }
@@ -71,3 +97,6 @@ html, body {
 .scrollbar-thin::-webkit-scrollbar { width: 4px; }
 .scrollbar-thumb-white\/10::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 .scrollbar-track-transparent::-webkit-scrollbar-track { background: transparent; }
+
+.dark .scrollbar-thumb-white\/10::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+.light .scrollbar-thumb-white\/10::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); }
